@@ -83,6 +83,72 @@ Whenever roadmap work is completed, create or update
    completed, avoid duplicate bullets, and revise the first line when needed so it
    accurately summarizes the branch as a whole.
 
+### Changelog Mermaid Diagrams
+
+When roadmap work adds or structurally changes classes, records, interfaces, enums, or
+other modeled types, include Mermaid class diagrams in the branch changelog:
+
+- Depict every type introduced by the change and its relevant relationships.
+- Use these exact colors consistently: new type borders use `#006100`, existing type
+  borders use `#1F4E79`, and new relationship arrows use `#00B050`. Preserve the
+  renderer's default class fill and text colors.
+- Apply border colors with direct Mermaid `style TypeName stroke:...` directives for
+  every depicted type. Do not set `fill` or `color`, and do not rely only on `classDef`
+  and `cssClass`, because support for class styling differs between Mermaid renderers.
+  Include a short color key before each diagram.
+- Show an existing type that interacts with a new type only to the first relationship
+  level. Do not recursively expand the existing type's other relationships.
+- If groups of new types do not interact directly, use one Mermaid diagram for each
+  separate connected cluster instead of combining unrelated clusters in one graph.
+- Also add or update a diagram when an existing type changes structurally, such as when
+  it gains a field whose type is another existing type. Keep the existing types blue,
+  and depict only the relationships introduced by the change. Color all arrows in that
+  focused diagram green by placing
+  `%%{init: {"themeVariables": {"lineColor": "#00B050"}}}%%` immediately before
+  `classDiagram`. Do not use `linkStyle` in class diagrams: VS Code's Mermaid parser
+  may render it as a class instead of styling the relationship.
+- Keep diagrams focused on the branch's changes rather than attempting to document the
+  complete repository class graph.
+
+Use this exact VS Code-compatible structure for every changelog class diagram, replacing
+the placeholder names and relationships while preserving the initialization and style
+syntax:
+
+````markdown
+Diagram color key: green borders (`#006100`) identify types introduced by this change;
+blue borders (`#1F4E79`) identify pre-existing first-level context. Class fills and text
+use the renderer default. Green arrows (`#00B050`) identify relationships introduced by
+this change.
+
+```mermaid
+%%{init: {"themeVariables": {"lineColor": "#00B050"}}}%%
+classDiagram
+  direction LR
+
+  class NewType
+  class ExistingType
+
+  style NewType stroke:#006100
+  style ExistingType stroke:#1F4E79
+
+  NewType --> ExistingType : new relationship
+```
+````
+
+Before completing a changelog update, confirm that each diagram follows all of these
+renderer-compatibility rules:
+
+- The `init` directive is the first line inside the Mermaid block and is immediately
+  followed by `classDiagram`.
+- Every depicted type has exactly one direct `style` directive containing only its
+  appropriate `stroke` color.
+- No type style sets `fill` or `color`.
+- The diagram contains only relationships introduced by the current change, allowing
+  the diagram-wide green `lineColor` to color every arrow correctly.
+- The diagram contains no `linkStyle`, `classDef`, or `cssClass` directives.
+- Disconnected clusters use separate complete Mermaid blocks, each repeating the color
+  key, `init` directive, and styles.
+
 Updating the changelog is part of completing a roadmap task. It does not replace the
 final report of verification commands and failures.
 
