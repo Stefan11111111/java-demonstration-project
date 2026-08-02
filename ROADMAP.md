@@ -91,30 +91,30 @@ all earlier verified behavior, and stop before beginning the next checkbox.
 
 ## Milestone 3: JSON Persistence
 
-- [ ] **3.1 Define core-owned persistence contracts.** Add application-core interfaces
+- [x] **3.1 Define core-owned persistence contracts.** Add application-core interfaces
   and a complete state representation sufficient to save and restore products,
   customers, inventory, orders, lines, and states. Specify load/save failure behavior
   without importing Jackson, filesystem, or adapter exceptions into the core. Test core
   snapshot/restore semantics, including defensive collection boundaries.
-- [ ] **3.2 Implement the Jackson JSON adapter.** Add the existing planned Jackson
+- [x] **3.2 Implement the Jackson JSON adapter.** Add the existing planned Jackson
   dependency and adapter-local JSON models, mapping, object configuration, and exception
   translation. Keep JSON annotations and Jackson types out of the domain/application
   API. Produce stable, indented, learner-readable JSON. Test representative mapping.
-- [ ] **3.3 Verify complete save/load round trips.** Add filesystem integration tests
+- [x] **3.3 Verify complete save/load round trips.** Add filesystem integration tests
   using isolated temporary directories. Persist a non-trivial allocated or fulfilled
   state, load it into a fresh core, and assert all identities, quantities, lines, and
   order states are preserved. Include an inspectable example only if documentation uses
   it and can keep it synchronized.
-- [ ] **3.4 Handle persistence failures safely.** Test malformed JSON, missing files,
+- [x] **3.4 Handle persistence failures safely.** Test malformed JSON, missing files,
   inaccessible/read-failing paths, and failed writes with actionable persistence errors
   that retain their causes. Use an atomic write strategy appropriate for local files so
   a failed save does not silently replace valid persisted state. Confirm failed loading
   does not partially mutate the active core.
-- [ ] **3.5 Document persistence.** Explain the adapter boundary, file location/format,
+- [x] **3.5 Document persistence.** Explain the adapter boundary, file location/format,
   save/load behavior, and expected recovery actions for failures. Highlight how the
   Java exception and resource-management approach differs materially from C++ where
   useful.
-- [ ] **Milestone 3 exit.** Confirm the core remains usable without Jackson and all
+- [x] **Milestone 3 exit.** Confirm the core remains usable without Jackson and all
   round-trip and failure scenarios pass. Run `mvn spotless:apply` and `mvn verify`,
   update the branch changelog, then check this item.
 

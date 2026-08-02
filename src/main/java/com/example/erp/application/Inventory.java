@@ -26,6 +26,10 @@ public final class Inventory {
     return stock.getOrDefault(productId, 0);
   }
 
+  Map<ProductId, Integer> stockLevels() {
+    return Map.copyOf(stock);
+  }
+
   /** Checks every line before deducting anything, so shortages cannot cause partial allocation. */
   public void allocate(List<OrderLine> lines) {
     Map<ProductId, Integer> requested = requestedByProduct(lines);

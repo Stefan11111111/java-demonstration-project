@@ -2,8 +2,8 @@
 
 This repository builds a small, framework-independent ERP demonstration while teaching idiomatic
 Java to an experienced C++ developer. The framework-independent core supports products, customers,
-inventory, sales orders, atomic stock allocation, and fulfillment. Persistence and CLI adapters are
-added in later milestones.
+inventory, sales orders, atomic stock allocation, and fulfillment. A Jackson adapter saves and
+loads complete ERP state as local JSON; the CLI adapter is added in a later milestone.
 
 ## Prerequisites
 
@@ -86,3 +86,35 @@ creation, insufficient stock, and invalid order transitions have distinct except
 Stock is deducted during allocation, not fulfillment. Allocation first validates and aggregates the
 complete set of order lines, then checks every product balance before changing any balance. A
 shortage therefore leaves both all inventory entries and the order's `NEW` state unchanged.
+
+## JSON persistence
+
+`ErpState` is an immutable snapshot of products, customers, non-zero stock balances, orders, lines,
+and order states. `ErpStateStore` is the core-owned persistence interface. The core has no Jackson or
+filesystem imports; `JacksonFileErpStateStore` in the JSON adapter implements that interface and
+owns all JSON mapping and file handling.
+
+The caller selects the state-file location by passing a `Path` to the adapter. Its parent directory
+must already exist. Saving writes indented JSON to a temporary file beside the destination and then
+replaces the destination atomically when the filesystem supports it. Loading returns a snapshot;
+`ErpService.restore(snapshot)` constructs and validates an entirely fresh core before it is exposed.
+This means a malformed or inconsistent file cannot partially modify an already-running core.
+
+Typical application composition is:
+
+```java
+Path stateFile = Path.of("erp-state.json");
+ErpStateStore store = new JacksonFileErpStateStore(stateFile);
+store.save(erp.snapshot());
+ErpService restored = ErpService.restore(store.load());
+```
+
+The JSON deliberately uses plain identifiers, names, integer quantities, and enum state names so it
+is easy to inspect. Do not edit it while saving. A missing file, malformed JSON, invalid restored
+domain data, inaccessible path, or failed write throws `PersistenceException`; its message names the
+operation and absolute path, and its cause retains the lower-level diagnosis. Recovery is explicit:
+correct permissions or the path, repair/restore the JSON from a known-good copy, then load again.
+
+Java's try-with-resources/resource APIs and exception causes fill roles often handled with RAII and
+nested `std::exception` types in C++. Here Jackson owns its streams internally, NIO performs the
+move, and exception translation keeps adapter details out of the core-facing API.
