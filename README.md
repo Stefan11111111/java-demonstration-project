@@ -3,7 +3,7 @@
 This repository builds a small, framework-independent ERP demonstration while teaching idiomatic
 Java to an experienced C++ developer. The framework-independent core supports products, customers,
 inventory, sales orders, atomic stock allocation, and fulfillment. A Jackson adapter saves and
-loads complete ERP state as local JSON; the CLI adapter is added in a later milestone.
+loads complete ERP state as local JSON, while a thin CLI demonstrates the complete workflow.
 
 ## Prerequisites
 
@@ -118,3 +118,43 @@ correct permissions or the path, repair/restore the JSON from a known-good copy,
 Java's try-with-resources/resource APIs and exception causes fill roles often handled with RAII and
 nested `std::exception` types in C++. Here Jackson owns its streams internally, NIO performs the
 move, and exception translation keeps adapter details out of the core-facing API.
+
+## Command-line demonstration
+
+Package the application first, then launch its configured main class through Maven:
+
+```shell
+mvn package
+mvn exec:java -Dexec.args="help"
+```
+
+The CLI syntax is:
+
+```text
+demo <state-file>                 run, save, and reload the complete sample workflow
+show <state-file>                 load and summarize persisted state
+stock <state-file> <product-id>   load and inspect one product's available stock
+help                              print command syntax
+```
+
+Run this copyable demonstration from the repository root. The destination's parent directory must
+already exist:
+
+```shell
+mvn exec:java -Dexec.args="demo target/demo-state.json"
+mvn exec:java -Dexec.args="show target/demo-state.json"
+cat target/demo-state.json
+```
+
+The demo creates product `P-100` and customer `C-100`, receives 10 units, and creates order `O-100`
+for 3 units. Its output shows the order moving from `NEW` to `FULFILLED`, stock falling from 10 to 7,
+the JSON save location, and the same values after loading into a fresh core. The second command
+proves a separate CLI invocation can load and inspect the file; the final command exposes the
+learner-readable JSON directly.
+
+The CLI only parses arguments, composes adapters and core objects, invokes `ErpService`, and renders
+results. Product references, positive quantities, stock allocation, and order transitions remain
+core rules. Exit code 2 denotes invalid command syntax, 3 a domain failure, and 4 a persistence
+failure. Messages go to standard error for failures and name the corrective context without printing
+an implementation stack trace. `ErpMain` is the JVM entry point; unlike a C++ executable, Maven runs
+the compiled Java class with its dependency classpath assembled from `pom.xml`.

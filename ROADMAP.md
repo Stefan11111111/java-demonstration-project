@@ -120,25 +120,25 @@ all earlier verified behavior, and stop before beginning the next checkbox.
 
 ## Milestone 4: CLI Demonstration
 
-- [ ] **4.1 Define CLI commands and composition.** Add a thin command-line adapter and
+- [x] **4.1 Define CLI commands and composition.** Add a thin command-line adapter and
   composition root that parse input, construct dependencies, invoke application
   operations, render results, and map known failures to actionable messages and stable
   non-zero exits. Keep validation and business transitions in the core. Document the
   command syntax before adding the full workflow.
-- [ ] **4.2 Expose the complete local workflow.** Provide commands or a documented demo
+- [x] **4.2 Expose the complete local workflow.** Provide commands or a documented demo
   mode to create products and customers, receive stock, create and inspect an order,
   allocate, fulfill, save, and load state. Ensure output makes identifiers, order state,
   and inventory changes visible. Do not add interactive framework, web, or remote APIs.
-- [ ] **4.3 Add CLI acceptance coverage.** Test the complete create-to-fulfill and
+- [x] **4.3 Add CLI acceptance coverage.** Test the complete create-to-fulfill and
   save/reload workflow through the public CLI boundary with deterministic arguments,
   temporary files, captured output, and exit status. Add focused tests for malformed
   input and representative domain/persistence failures. No test may use the network or
   depend on invocation order.
-- [ ] **4.4 Complete learner run documentation.** Document packaging and exact launch
+- [x] **4.4 Complete learner run documentation.** Document packaging and exact launch
   commands, a copyable end-to-end example, expected output/state changes, and how to
   inspect the JSON. Keep the CLI explanation focused on adapter responsibilities and
   Maven/JVM conventions.
-- [ ] **Milestone 4 exit.** Confirm the initial ERP completion criteria in `VISION.md`
+- [x] **Milestone 4 exit.** Confirm the initial ERP completion criteria in `VISION.md`
   are met and the core still runs independently of CLI and Jackson. Run
   `mvn spotless:apply` and `mvn verify`, update the branch changelog, then check this
   item.
