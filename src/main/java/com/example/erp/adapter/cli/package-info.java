@@ -1,2 +1,2 @@
-/** Command-line input and output that invokes the application core. */
+/** Thin command-line parsing, composition, and rendering around the application core. */
 package com.example.erp.adapter.cli;
