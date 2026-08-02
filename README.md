@@ -158,3 +158,43 @@ core rules. Exit code 2 denotes invalid command syntax, 3 a domain failure, and 
 failure. Messages go to standard error for failures and name the corrective context without printing
 an implementation stack trace. `ErpMain` is the JVM entry point; unlike a C++ executable, Maven runs
 the compiled Java class with its dependency classpath assembled from `pom.xml`.
+
+## Profiling laboratory
+
+The independently launched profiling scenario composes the real core, deterministic local service
+adapter, and Jackson file adapter. It creates master data, receives stock, allocates and fulfills
+orders, saves the complete state under `target/profiling/erp-state.json`, reloads it, and prints a
+stable business summary. It uses no network and is never launched by `mvn verify`.
+
+Run the checked-in standard workload from the repository root:
+
+```shell
+./run-profiling.sh
+```
+
+The expected result is:
+
+```text
+ProfilingSummary[products=32, customers=8, orders=3000, fulfilledOrders=3000, remainingStock=328, externalChecks=3000, checksum=afb9946a573bcb819238307bfc4ad9cee8ee83d4fe4437575f4cc06d36ba36ee]
+```
+
+Run it repeatedly with the same configuration to confirm that the business values and checksum do
+not change. The launcher builds without running tests, then starts `ProfilingMain`; ordinary quality
+verification remains the separate `mvn verify` command.
+
+`config/profiling.properties` controls `productCount` (1–1000), `customerCount` (1–1000),
+`orderCount` (1–100000), `orderQuantity` (1–1000), and `delayMillis` (0–100). Every property is
+required, unknown properties fail fast, and all identifiers are derived deterministically from these
+values. To use another bounded configuration, pass its path to `./run-profiling.sh`.
+
+All three performance problems are intentional teaching fixtures and are active together in the
+standard run:
+
+- inventory allocation repeats a CPU calculation in real order processing;
+- a core-owned fulfillment-check port calls a deterministic local adapter that blocks for the
+  configured delay and preserves Java thread interruption; and
+- JSON mapping creates avoidable temporary strings in the real save path, producing allocation and
+  garbage-collection pressure.
+
+These inefficiencies deliberately remain in Milestone 5. Milestone 6 records profiler evidence
+before locating and optimizing each one while preserving this exact observable result.

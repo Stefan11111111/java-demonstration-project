@@ -19,13 +19,24 @@ public final class ErpService {
   private final CustomerCatalog customers;
   private final Inventory inventory;
   private final OrderBook orders;
+  private final FulfillmentCheck fulfillmentCheck;
 
   public ErpService(
       ProductCatalog products, CustomerCatalog customers, Inventory inventory, OrderBook orders) {
+    this(products, customers, inventory, orders, FulfillmentCheck.NONE);
+  }
+
+  public ErpService(
+      ProductCatalog products,
+      CustomerCatalog customers,
+      Inventory inventory,
+      OrderBook orders,
+      FulfillmentCheck fulfillmentCheck) {
     this.products = Objects.requireNonNull(products, "products");
     this.customers = Objects.requireNonNull(customers, "customers");
     this.inventory = Objects.requireNonNull(inventory, "inventory");
     this.orders = Objects.requireNonNull(orders, "orders");
+    this.fulfillmentCheck = Objects.requireNonNull(fulfillmentCheck, "fulfillmentCheck");
   }
 
   public Product createProduct(ProductId id, Name name) {
@@ -62,7 +73,9 @@ public final class ErpService {
   }
 
   public void fulfillOrder(OrderId id) {
-    orders.require(id).fulfill();
+    SalesOrder order = orders.require(id);
+    fulfillmentCheck.verify(order);
+    order.fulfill();
   }
 
   public ErpState snapshot() {
