@@ -1,0 +1,71 @@
+# Agent Instructions
+
+## Mission
+
+Build the learning-oriented Java 25 ERP demonstration described in `VISION.md`. Treat that document as the source of truth for product scope, architecture, milestones, non-goals, and completion criteria. If a proposed change conflicts with the vision, preserve the vision and call out the conflict.
+
+The primary audience is an experienced C++ developer learning idiomatic Java. Favor clear, explicit Java designs and useful teaching value over framework magic, production-scale complexity, or mechanical translations of C++ patterns.
+
+## Required Skills
+
+- Use the `java-instructions` skill for every task that creates, changes, reviews, or plans Java code, tests, Maven configuration, package structure, APIs, persistence, CLI integration, static analysis, or JVM performance work.
+- Use the `clean-code-refactoring` skill for every refactoring, cleanup, simplification, duplication reduction, structural redesign, or review for maintainability and cognitive complexity.
+- When both apply, use `java-instructions` first to establish the Java project contract, then `clean-code-refactoring` to make behavior-preserving improvements safely.
+- Read each applicable skill's complete `SKILL.md` before acting and follow its workflow in addition to these repository instructions.
+
+## Project Contract
+
+- Use Java 25 and Maven. Do not change the language baseline or upgrade dependencies and plugins unless the task explicitly requires it.
+- Use JUnit 5, Spotless, SpotBugs, and Jackson as specified in `VISION.md`.
+- Keep the application framework-independent. Spring, web APIs, remote services, relational databases, authentication, and multi-user or distributed behavior are out of scope.
+- Prefer standard-library facilities and existing dependencies. Add a dependency only for a concrete project goal.
+- Keep work aligned with the current delivery milestone. Do not build speculative features from later milestones.
+
+## Architecture and Domain Rules
+
+- Keep the domain and application core independent of CLI, JSON, Jackson, filesystem details, and other adapters.
+- Put persistence behind interfaces owned by the application core. Confine Jackson models, configuration, and exceptions to the JSON persistence adapter.
+- Keep the CLI thin: parse input, invoke application operations, and render output. Business rules belong in the core.
+- Model domain concepts explicitly with suitable classes, records, enums, interfaces, and collections. Avoid primitive obsession and loosely related strings.
+- Prefer composition, explicit constructor dependencies, narrow interfaces, immutable values, contained mutable state, and unambiguous null behavior.
+- Enforce all invariants and failure behavior in `VISION.md`, especially positive quantities, known product/customer references, explicit order transitions, atomic stock allocation, and actionable persistence failures.
+- Do not expose mutable internal collections or allow an operation to leave partially changed state after failure.
+
+## Teaching and Documentation
+
+- Write idiomatic Java rather than C++ expressed in Java syntax.
+- When documentation or explanatory comments are useful, focus on Java concepts that materially differ from C++: reference semantics, garbage collection and ownership, records and value semantics, exceptions, collections and generics, Maven conventions, and JVM tooling.
+- Prefer self-explanatory code. Comments should explain intent, invariants, or non-obvious Java-specific tradeoffs, not restate syntax.
+- Keep examples and persisted JSON easy for a learner to inspect. Document build, test, run, and profiling commands as they are introduced.
+
+## Implementation Workflow
+
+1. Read `VISION.md`, applicable instructions, build files, tool configuration, tests, and nearby code before changing anything.
+2. Identify the smallest coherent change that advances the requested milestone.
+3. Add or update focused tests with the behavior. For behavior-preserving refactors, ensure characterization coverage exists and passes before restructuring.
+4. Implement with simple control flow and explicit boundaries. Apply KISS and use DRY only for genuinely shared domain behavior; use SOLID as a design lens rather than a checklist.
+5. Verify the focused behavior before expanding the change. Keep unrelated cleanup out of the task.
+6. Update learner-facing documentation when commands, behavior, architecture, or profiling procedures change.
+
+Tests must be deterministic, independent of order, and free of external network dependencies. Test public behavior and meaningful boundaries rather than private implementation details. Use unit tests for domain rules and application services, integration tests for JSON persistence, and an acceptance-level test for the complete CLI workflow.
+
+## Profiling Work
+
+- Add profiling workloads only after the correct, tested core is complete and only in the profiling milestones.
+- Keep workloads repeatable, independently selectable, excluded from ordinary tests, and based on fixed inputs or a fixed random seed.
+- Preserve and print a checksum or summary so optimized and baseline runs can be compared.
+- Treat performance as observable behavior: measure a baseline before optimization and compare afterward. Do not add an optimization based only on intuition.
+- Keep `mvn verify` fast and deterministic; profiling workloads must never run as part of the normal quality gate.
+
+## Required Verification
+
+Before finishing any implementation or refactoring task, run from the repository root:
+
+1. `mvn spotless:apply`
+2. `mvn verify`
+
+`mvn verify` is the authoritative quality gate and must compile production and test code, run the full JUnit suite, check formatting, and run configured SpotBugs analysis. Run focused tests earlier when useful, but they do not replace the full gate.
+
+Report exactly what was run and any remaining failures, distinguishing failures introduced by the task from pre-existing or environment-dependent failures. Do not claim completion when required verification was skipped without explaining why.
+
+For multiple requested refactorings, keep each refactoring independently buildable and verifiable and create one focused commit per refactoring when commits are requested or authorized. Never mix unrelated cleanup into those commits.
