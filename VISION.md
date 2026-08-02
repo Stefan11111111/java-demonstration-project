@@ -111,17 +111,36 @@ Add a thin command-line adapter that exercises the full create-to-fulfill workfl
 
 ### 5. Profiling laboratory
 
-After the correct, tested core is complete, add three separately selectable profiling workloads. They must be excluded from the ordinary test suite and must not make `mvn verify` slow or nondeterministic.
+After the correct, tested core is complete, add one configurable, deterministic ERP scenario that
+uses the real domain, application, and adapter paths. Its standard run must exercise the complete
+workflow with all three intentional performance problems active at the same time:
 
-- **CPU hotspot:** process a repeatable order workload that performs an unnecessary pricing or inventory calculation far too often.
-- **Simulated latency:** use a configurable fake external service with controlled delays so wall-clock time and blocking behavior can be inspected without network access.
-- **Allocation pressure:** create avoidable temporary objects under a repeatable workload so allocation rate and garbage-collection effects are visible.
+- **CPU hotspot:** real order or inventory processing performs an unnecessary calculation far too
+  often.
+- **Simulated latency:** a core-owned port and deterministic local adapter introduce controlled
+  delays so elapsed time and blocking behavior can be inspected without network access.
+- **Allocation pressure:** a real adapter path creates avoidable temporary objects so allocation
+  rate and garbage-collection effects are visible.
 
-Each workload should use fixed inputs or a fixed random seed, expose enough configuration to produce a useful profiling run, and print a small checksum or summary that prevents the work from being optimized away and confirms equivalent results after optimization.
+The intentional inefficiencies must be embedded in genuine application, domain, or adapter paths,
+not isolated in a profiling-only namespace or synthetic substitute for the ERP. They must preserve
+the architecture's inward dependency direction: the core may own a port, but it must not depend on
+the CLI, Jackson, filesystem details, or adapter implementations.
+
+The scenario must use bounded configuration, fixed inputs or a fixed random seed, a checked-in
+default configuration file, and a simple launcher. It must print a stable business-result checksum
+or summary that prevents work from being optimized away and confirms equivalent results after each
+optimization. It must use no network and must be excluded from ordinary tests so `mvn verify`
+remains fast and deterministic.
 
 ### 6. Profiling guide and optimization
 
-Document how to warm up and run each scenario, capture a baseline, locate the intentional problem with a profiler, make a focused optimization, and repeat the measurement. Business tests and workload result checks must continue to pass after each optimization. The guide should distinguish CPU time, elapsed time, allocation rate, and garbage-collection activity rather than presenting them as interchangeable measurements.
+Document how to warm up and run the integrated scenario, capture a baseline, and navigate a profiler
+without being told where the overlapping problems are located. Teach the learner to distinguish CPU
+time, elapsed and blocked time, allocation rate, and garbage-collection activity before optimizing
+the CPU, latency, and allocation problems one at a time. Repeat the same measurement after every
+focused change. Business tests and the scenario's stable result checks must continue to pass after
+each optimization.
 
 ## Completion Criteria
 
@@ -135,7 +154,10 @@ The initial ERP project is complete when:
 - `mvn verify` compiles the application, passes the full test suite, and completes SpotBugs analysis; and
 - project documentation explains how to build, test, run, and inspect the demonstration.
 
-The later profiling work is complete when all three workloads are repeatable, independently runnable, measurable with JVM profiling tools, and accompanied by before-and-after instructions that preserve observable business results.
+The later profiling work is complete when the integrated scenario is repeatable, exposes all three
+performance problems to JVM profiling tools in one standard run, and is accompanied by comparable
+before-and-after instructions for each focused optimization. Its observable business results and
+stable checksum or summary must remain equivalent throughout.
 
 ## Non-Goals
 
