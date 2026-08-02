@@ -179,33 +179,34 @@ all earlier verified behavior, and stop before beginning the next checkbox.
   `mvn spotless:apply` and `mvn verify`, update the branch changelog, then check this
   item.
 
-## Milestone 6: Profiling Guide and Optimization
+## Milestone 6: Profiling Guide
 
-- [ ] **6.1 Document profiler navigation and capture an integrated baseline.** Add a
-  learner-oriented guide covering JVM warm-up, repeatable configuration, profiler
-  attachment, and evidence recording. Begin with all intentional problems active and
-  teach navigation from overview data to hot methods, blocked threads, allocation call
-  trees, and garbage-collection activity without revealing their locations first.
-  Record one reproducible baseline and its business checksum.
-- [ ] **6.2 Diagnose and optimize the CPU hotspot.** Locate the excessive calculation
-  from profiler evidence, record the relevant CPU measurement, and apply one focused
-  optimization. Repeat the same integrated scenario and preserve its checksum and all
-  business tests; avoid unrelated cleanup or speculative tuning.
-- [ ] **6.3 Diagnose and optimize simulated latency.** Use elapsed-time, blocking, and
-  thread evidence to locate the delayed boundary, then make one focused improvement and
-  repeat the same integrated measurement. Preserve deterministic results,
-  cancellation/interruption behavior, and the ordinary quality-gate runtime.
-- [ ] **6.4 Diagnose and optimize allocation pressure.** Use allocation and GC evidence
-  to locate the unnecessary temporary objects, remove that pressure with one focused
-  change, and repeat the same integrated measurement. Preserve the checksum and favor
-  clear idiomatic Java unless the evidence justifies additional complexity.
-- [ ] **6.5 Audit and compare the complete learning journey.** Present comparable
-  baseline and after-each-change evidence, explain how overlapping CPU, blocking,
-  allocation, and GC signals were distinguished, and review all learner documentation
-  in order. Remove contradictions and unexplained prerequisites while preserving useful
-  Java/C++ comparisons.
-- [ ] **Milestone 6 exit.** Confirm the standard scenario remains repeatable after all
-  three focused optimizations, its observable business results and checksum are
-  unchanged, and the documented before/after evidence is comparable. Run
-  `mvn spotless:apply` and `mvn verify`, update the branch changelog, and confirm all
-  completion criteria and non-goals in `VISION.md` before checking this final item.
+Milestone 6 is documentation only. Preserve all three intentional inefficiencies from Milestone 5;
+the learner, not the project implementation, decides whether to change them after collecting
+evidence. This milestone does not include an optimization, a benchmark, or production-code changes.
+
+- [x] **6.1 Select and explain the profiling tools.** Add a learner-oriented guide under
+  `guide/profiling/` that recommends Java Flight Recorder for capture and JDK Mission Control for
+  analysis. Explain installation expectations, the roles of JFR, JMC, `jcmd`, and the `jfr`
+  command, and why the JFR profiling configuration suits this bounded laboratory.
+- [x] **6.2 Document repeatable capture.** Explain the checked-in workload, stable summary and
+  checksum, JVM warm-up limitations, recording commands, optional profiler attachment, recording
+  naming, and the information needed to reproduce a measurement. Keep all intentional problems
+  active together and do not record machine-specific baseline numbers as universal expectations.
+- [x] **6.3 Teach profiler navigation without revealing answers first.** Guide the learner from
+  JMC overview and timeline selection to method profiling, thread and latency events, allocation
+  call trees, heap behavior, and garbage-collection activity. Explain how to filter Maven noise and
+  follow evidence to the first project-owned stack frame before inspecting source.
+- [x] **6.4 Teach diagnosis and evidence interpretation.** Explain how to distinguish CPU time,
+  elapsed time, timed waiting, allocation pressure, and garbage-collection consequences. Include
+  an evidence-recording template, criteria for a defensible diagnosis, and common interpretation
+  mistakes without naming the inefficient methods or prescribing code changes.
+- [x] **6.5 Define learner-owned follow-up.** Document how a learner can compare a baseline with a
+  separately authored change using the same configuration, launch method, recording settings, and
+  analysis interval. Require an unchanged business summary and checksum, but do not implement,
+  suggest, or evaluate an optimization as part of this milestone.
+- [x] **Milestone 6 exit.** Confirm the guide is complete, follows the profiling journey in order,
+  leaves all intentional inefficiencies untouched, and contains no machine-specific result stated
+  as a universal baseline. Run `mvn spotless:apply` and `mvn verify`, update the branch changelog,
+  then check this item. The optimization-dependent later profiling completion criteria in
+  `VISION.md` remain future learner work rather than a claim made by this documentation milestone.
