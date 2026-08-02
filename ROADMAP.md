@@ -51,40 +51,40 @@ all earlier verified behavior, and stop before beginning the next checkbox.
 
 ## Milestone 2: ERP Core
 
-- [ ] **2.1 Model identifiers and validated values.** Introduce explicit immutable
+- [x] **2.1 Model identifiers and validated values.** Introduce explicit immutable
   product, customer, and order identifiers plus the smallest required text and positive
   whole-quantity values. Reject null, blank, zero, and negative inputs deliberately.
   Add focused value-semantics and validation tests. Keep JSON and CLI concerns out.
   Acceptance: invalid construction fails predictably and equal values compare by value.
-- [ ] **2.2 Implement product and customer master data.** Add core-owned product and
+- [x] **2.2 Implement product and customer master data.** Add core-owned product and
   customer models and application operations for creation and lookup. Define duplicate
   and missing-record behavior explicitly, return no mutable internal collections, and
   test successful creation, duplicates, lookup, and absence. Do not add persistence.
-- [ ] **2.3 Implement inventory behavior.** Model stock by known product and add receipt
+- [x] **2.3 Implement inventory behavior.** Model stock by known product and add receipt
   and inspection operations. Enforce positive receipts and reject unknown products.
   Encapsulate mutable quantities and test stock changes, missing products, and defensive
   boundaries. Do not implement order allocation in this task.
-- [ ] **2.4 Implement sales-order creation.** Model non-empty order lines and a sales
+- [x] **2.4 Implement sales-order creation.** Model non-empty order lines and a sales
   order belonging to a known customer, containing only known products and positive
   quantities. Define the initial order state and reject duplicate order identifiers.
   Test every construction invariant and missing reference without allocating stock.
-- [ ] **2.5 Implement explicit order transitions.** Add the new, allocated, and fulfilled
+- [x] **2.5 Implement explicit order transitions.** Add the new, allocated, and fulfilled
   states and make invalid or repeated transitions fail with distinguishable domain
   behavior. Keep transition methods responsible for preserving order invariants. Test
   every allowed and rejected transition without introducing adapter concerns.
-- [ ] **2.6 Allocate stock atomically.** Add the application operation that validates the
+- [x] **2.6 Allocate stock atomically.** Add the application operation that validates the
   complete order before changing inventory or order state. On insufficient stock or any
   invalid line, leave all inventory and order state unchanged. Test successful
   multi-line allocation, exact stock, shortages, repeated allocation, and atomic failure.
-- [ ] **2.7 Fulfill allocated orders.** Add the application operation that fulfills only
+- [x] **2.7 Fulfill allocated orders.** Add the application operation that fulfills only
   allocated orders and exposes the resulting inventory/order state. Test success plus
   fulfillment of new, fulfilled, and missing orders. Ensure allocation, not fulfillment,
   owns the defined stock deduction and document that choice.
-- [ ] **2.8 Demonstrate core orchestration.** Provide a narrow application-facing API
+- [x] **2.8 Demonstrate core orchestration.** Provide a narrow application-facing API
   that composes catalogs, inventory, and orders through explicit constructor
   dependencies. Add an integration-style core test for create master data, receive
   stock, create order, allocate, and fulfill without CLI, filesystem, or Jackson.
-- [ ] **Milestone 2 exit.** Confirm all core invariants, missing-data cases, transitions,
+- [x] **Milestone 2 exit.** Confirm all core invariants, missing-data cases, transitions,
   inventory effects, and atomic failures are covered and documented. Run
   `mvn spotless:apply` and `mvn verify` successfully, update the branch changelog, then
   check this item.

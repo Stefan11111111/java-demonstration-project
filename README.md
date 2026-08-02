@@ -1,8 +1,9 @@
 # Java ERP Demonstration
 
 This repository builds a small, framework-independent ERP demonstration while teaching idiomatic
-Java to an experienced C++ developer. The project currently contains the Java 25 and Maven
-foundation; ERP behavior will be added in later milestones.
+Java to an experienced C++ developer. The framework-independent core supports products, customers,
+inventory, sales orders, atomic stock allocation, and fulfillment. Persistence and CLI adapters are
+added in later milestones.
 
 ## Prerequisites
 
@@ -68,3 +69,20 @@ details. This keeps the core usable and testable without either adapter.
 
 Maven creates `target/`; do not edit or commit it. It is analogous to an out-of-source C++ build
 directory and can be removed and recreated with `mvn clean verify`.
+
+## ERP core
+
+The `domain` package contains immutable identifiers and values, master-data records, order lines,
+and the stateful `SalesOrder`. Java records give identifiers and other values generated value-based
+equality; unlike a C++ value object, a record variable still holds a reference, so constructors and
+collection boundaries reject `null` explicitly. `SalesOrder` copies its line list and exposes an
+unmodifiable view so callers cannot bypass its invariants by mutating a shared collection.
+
+The `application` package owns in-memory catalogs, inventory, the order book, and `ErpService`, the
+narrow facade used to run the core workflow. Lookups that may legitimately miss use `Optional` on
+catalog `find` methods. Operations that require a record throw `MissingRecordException`; duplicate
+creation, insufficient stock, and invalid order transitions have distinct exception types.
+
+Stock is deducted during allocation, not fulfillment. Allocation first validates and aggregates the
+complete set of order lines, then checks every product balance before changing any balance. A
+shortage therefore leaves both all inventory entries and the order's `NEW` state unchanged.
