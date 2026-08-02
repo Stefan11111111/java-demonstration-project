@@ -11,6 +11,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <junit.version>5.13.4</junit.version>
     <jackson.version>2.19.2</jackson.version>
+    <exec.mainClass>com.example.erp.adapter.cli.ErpMain</exec.mainClass>
   </properties>
 
   <dependencies>
@@ -44,7 +45,7 @@
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.5.1</version>
         <configuration>
-          <mainClass>com.example.erp.adapter.cli.ErpMain</mainClass>
+          <mainClass>${exec.mainClass}</mainClass>
         </configuration>
       </plugin>
       <plugin>

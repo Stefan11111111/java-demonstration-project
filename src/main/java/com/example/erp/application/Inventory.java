@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 
 public final class Inventory {
+  private static final int INTENTIONAL_CPU_REPETITIONS = 50_000;
   private final ProductCatalog products;
   private final Map<ProductId, Integer> stock = new HashMap<>();
 
@@ -43,9 +44,24 @@ public final class Inventory {
     for (OrderLine line : lines) {
       Objects.requireNonNull(line, "line");
       products.require(line.productId());
+      verifyLineRepeatedly(line);
       requested.merge(line.productId(), line.quantity().value(), Math::addExact);
     }
     return requested;
+  }
+
+  /**
+   * Intentional profiling fixture: repeats a deterministic validation calculation in the real
+   * allocation path. Milestone 6 uses profiler evidence to find and remove this excess work.
+   */
+  private static void verifyLineRepeatedly(OrderLine line) {
+    int validation = line.productId().value().hashCode() ^ line.quantity().value();
+    for (int repetition = 0; repetition < INTENTIONAL_CPU_REPETITIONS; repetition++) {
+      validation = Integer.rotateLeft(validation * 31 + repetition, 5);
+    }
+    if (validation == Integer.MIN_VALUE && line.quantity().value() <= 0) {
+      throw new IllegalArgumentException("invalid order line");
+    }
   }
 
   private void requireAvailable(ProductId productId, int requested) {

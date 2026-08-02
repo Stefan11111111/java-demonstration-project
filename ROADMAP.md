@@ -145,35 +145,35 @@ all earlier verified behavior, and stop before beginning the next checkbox.
 
 ## Milestone 5: Profiling Laboratory
 
-- [ ] **5.1 Add the standard ERP scenario.** Create one independently launched scenario
+- [x] **5.1 Add the standard ERP scenario.** Create one independently launched scenario
   that composes the real domain, application, and adapters to create deterministic
   master data, receive stock, process and fulfill orders, then save and restore state.
   Keep orchestration outside the core and define a stable business-result checksum or
   summary shared by baseline and optimized runs.
-- [ ] **5.2 Add bounded configuration and a launcher.** Provide a checked-in default
+- [x] **5.2 Add bounded configuration and a launcher.** Provide a checked-in default
   configuration with fixed inputs or a fixed random seed and explicit upper bounds for
   scale and delay. Add one simple startup script that builds and launches the standard
   scenario. Keep generated state under `target/`, use no network, and never run the
   scenario as part of `mvn verify`.
-- [ ] **5.3 Embed the CPU hotspot in real processing.** Add an intentional, documented
+- [x] **5.3 Embed the CPU hotspot in real processing.** Add an intentional, documented
   excessive calculation to the real inventory or order-processing path exercised by
   the scenario. Ensure the calculation affects observable control flow or the stable
   summary so the JVM cannot discard it. Keep ordinary business behavior and invariants
   correct.
-- [ ] **5.4 Embed simulated latency behind a core-owned port.** Add a narrow core-owned
+- [x] **5.4 Embed simulated latency behind a core-owned port.** Add a narrow core-owned
   external-service contract used by real application processing and a deterministic
   local adapter with controlled configurable delay. Preserve interruption and failure
   behavior, perform no network access, and make blocking visible in the standard run.
-- [ ] **5.5 Embed allocation pressure in a real adapter.** Add intentional, documented
+- [x] **5.5 Embed allocation pressure in a real adapter.** Add intentional, documented
   avoidable temporary objects to an adapter path exercised by the scenario. Make the
   resulting allocation and garbage-collection pressure meaningful at configured scale
   without coupling the core to adapter details.
-- [ ] **5.6 Add correctness coverage and operation documentation.** Test the integrated
+- [x] **5.6 Add correctness coverage and operation documentation.** Test the integrated
   scenario with tiny fixed inputs, zero delay, temporary files, and assertions on its
   business results and checksum without timing or allocation-count assertions. Document
   the configuration, exact launch command, expected summary, and the fact that all
   three problems are intentional teaching fixtures active in the standard run.
-- [ ] **Milestone 5 exit.** Run the standard scenario twice with the checked-in
+- [x] **Milestone 5 exit.** Run the standard scenario twice with the checked-in
   configuration and confirm identical business results and checksum, all three signals
   are present, and the scenario is excluded from ordinary tests. Run
   `mvn spotless:apply` and `mvn verify`, update the branch changelog, then check this
