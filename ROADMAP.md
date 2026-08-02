@@ -25,27 +25,27 @@ all earlier verified behavior, and stop before beginning the next checkbox.
 
 ## Milestone 1: Project Foundation
 
-- [ ] **1.1 Create the Maven and Java 25 foundation.** Add the minimal Maven project,
+- [x] **1.1 Create the Maven and Java 25 foundation.** Add the minimal Maven project,
   compiler configuration, and conventional source/test directories with a stable root
   package for the ERP demonstration. Keep the application framework-independent and
   add no production feature yet. Acceptance: Maven compiles an empty production source
   set and the configured release is Java 25.
-- [ ] **1.2 Establish architectural package boundaries.** Create only the minimal
+- [x] **1.2 Establish architectural package boundaries.** Create only the minimal
   package markers or representative types needed to communicate separate domain,
   application, CLI, and JSON-persistence adapter areas. Document the dependency rule:
   adapters may depend inward, while the core knows neither CLI nor Jackson. Acceptance:
   the package layout and documentation agree, with no adapter dependency in the core.
-- [ ] **1.3 Configure the automated quality gate.** Configure JUnit 5, Spotless, and
+- [x] **1.3 Configure the automated quality gate.** Configure JUnit 5, Spotless, and
   SpotBugs in Maven so `mvn verify` compiles production and tests, runs JUnit, checks
   formatting, and performs static analysis. Add the smallest passing test that proves
   JUnit discovery. Acceptance: a formatting violation or failing test would fail the
   lifecycle, and the clean project passes `mvn verify`.
-- [ ] **1.4 Add foundation documentation.** Explain prerequisites and the exact build,
+- [x] **1.4 Add foundation documentation.** Explain prerequisites and the exact build,
   format, test, and verify commands for a C++ developer new to Maven. Explain the
   standard Maven layout and generated-output location without adding later-milestone
   behavior. Acceptance: a learner can clone the repository and run the quality gate
   from the documented instructions.
-- [ ] **Milestone 1 exit.** Confirm every Milestone 1 task and its documentation is
+- [x] **Milestone 1 exit.** Confirm every Milestone 1 task and its documentation is
   complete, then run `mvn spotless:apply` and `mvn verify` successfully. Record the
   completed work in the branch changelog before checking this item.
 
