@@ -47,6 +47,45 @@ The primary audience is an experienced C++ developer learning idiomatic Java. Fa
 5. Verify the focused behavior before expanding the change. Keep unrelated cleanup out of the task.
 6. Update learner-facing documentation when commands, behavior, architecture, or profiling procedures change.
 
+## Roadmap and Progress Tracking
+
+- Read `ROADMAP.md` before starting a task and again before reporting completion.
+- Work within the earliest delivery milestone whose exit checkbox is unfinished. Select
+  the smallest coherent unchecked task whose prerequisites are complete; do not begin a
+  later milestone early or combine unrelated roadmap tasks.
+- Treat checked tasks as established context. Inspect affected behavior when necessary,
+  but do not redo completed work without evidence that it is incomplete or incorrect.
+- Mark a task `[x]` only after its implementation, focused acceptance criteria, tests,
+  documentation, and required verification have completed successfully. A partially
+  completed or blocked task remains unchecked, and the handoff must identify the exact
+  remaining work or failure.
+- Mark a milestone exit `[x]` only after every task in that milestone is checked, its
+  required documentation is current, `mvn spotless:apply` and `mvn verify` pass, and the
+  branch changelog records the completed work.
+- If `ROADMAP.md` conflicts with `VISION.md`, preserve `VISION.md`, call out the conflict,
+  and correct the roadmap rather than implementing the conflict.
+
+## Branch Changelog
+
+Whenever roadmap work is completed, create or update
+`doc/changelog/<sanitized-branch-name>.md`.
+
+1. Resolve the current branch with `git branch --show-current`. If it returns no name,
+   use `detached-head`.
+2. Form the filename by replacing `/`, whitespace, and every character other than
+   ASCII letters, digits, `.`, `_`, or `-` with `-`. Collapse repeated `-` characters
+   and use `detached-head` if sanitizing produces an empty name.
+3. Put a concise Conventional Commit-style suggested merge message on the first line,
+   with no heading or blank line before it (for example, `feat: implement ERP core`).
+4. After a blank line, add very short bullets describing the roadmap work completed on
+   the branch.
+5. Keep one cumulative file per branch. Preserve earlier bullets when later tasks are
+   completed, avoid duplicate bullets, and revise the first line when needed so it
+   accurately summarizes the branch as a whole.
+
+Updating the changelog is part of completing a roadmap task. It does not replace the
+final report of verification commands and failures.
+
 Tests must be deterministic, independent of order, and free of external network dependencies. Test public behavior and meaningful boundaries rather than private implementation details. Use unit tests for domain rules and application services, integration tests for JSON persistence, and an acceptance-level test for the complete CLI workflow.
 
 ## Profiling Work
