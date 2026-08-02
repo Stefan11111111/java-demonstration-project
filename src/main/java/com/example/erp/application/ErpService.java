@@ -9,6 +9,7 @@ import com.example.erp.domain.Product;
 import com.example.erp.domain.ProductId;
 import com.example.erp.domain.Quantity;
 import com.example.erp.domain.SalesOrder;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -62,5 +63,72 @@ public final class ErpService {
 
   public void fulfillOrder(OrderId id) {
     orders.require(id).fulfill();
+  }
+
+  public ErpState snapshot() {
+    var productSnapshots =
+        products.all().stream()
+            .map(product -> new ErpState.ProductSnapshot(product.id(), product.name()))
+            .toList();
+    var customerSnapshots =
+        customers.all().stream()
+            .map(customer -> new ErpState.CustomerSnapshot(customer.id(), customer.name()))
+            .toList();
+    var stockSnapshots =
+        inventory.stockLevels().entrySet().stream()
+            .filter(entry -> entry.getValue() > 0)
+            .sorted(Comparator.comparing(entry -> entry.getKey().value()))
+            .map(entry -> new ErpState.StockSnapshot(entry.getKey(), entry.getValue()))
+            .toList();
+    var orderSnapshots =
+        orders.all().stream()
+            .map(
+                order ->
+                    new ErpState.OrderSnapshot(
+                        order.id(),
+                        order.customerId(),
+                        order.lines().stream()
+                            .map(
+                                line ->
+                                    new ErpState.LineSnapshot(line.productId(), line.quantity()))
+                            .toList(),
+                        order.state()))
+            .toList();
+    return new ErpState(productSnapshots, customerSnapshots, stockSnapshots, orderSnapshots);
+  }
+
+  /** Builds a fresh core before returning it, so a failed restore cannot mutate an active core. */
+  public static ErpService restore(ErpState state) {
+    Objects.requireNonNull(state, "state");
+    var products = new ProductCatalog();
+    var customers = new CustomerCatalog();
+    var inventory = new Inventory(products);
+    var orders = new OrderBook(products, customers);
+    var restored = new ErpService(products, customers, inventory, orders);
+
+    state.products().forEach(product -> restored.createProduct(product.id(), product.name()));
+    state.customers().forEach(customer -> restored.createCustomer(customer.id(), customer.name()));
+    state.stock().stream()
+        .filter(item -> item.quantity() > 0)
+        .forEach(item -> restored.receiveStock(item.productId(), new Quantity(item.quantity())));
+    state.orders().forEach(order -> restoreOrder(restored, order));
+    return restored;
+  }
+
+  private static void restoreOrder(ErpService restored, ErpState.OrderSnapshot snapshot) {
+    SalesOrder order =
+        restored.createOrder(
+            snapshot.id(),
+            snapshot.customerId(),
+            snapshot.lines().stream()
+                .map(line -> new OrderLine(line.productId(), line.quantity()))
+                .toList());
+    if (snapshot.state() == com.example.erp.domain.OrderState.ALLOCATED
+        || snapshot.state() == com.example.erp.domain.OrderState.FULFILLED) {
+      order.allocate();
+    }
+    if (snapshot.state() == com.example.erp.domain.OrderState.FULFILLED) {
+      order.fulfill();
+    }
   }
 }
