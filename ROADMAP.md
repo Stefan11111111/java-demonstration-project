@@ -145,53 +145,67 @@ all earlier verified behavior, and stop before beginning the next checkbox.
 
 ## Milestone 5: Profiling Laboratory
 
-- [ ] **5.1 Add a profiling harness.** Create an independently launched profiling entry
-  point with explicit scenario selection and bounded configuration. Keep it outside
-  ordinary tests and ensure `mvn verify` never executes workloads. Define fixed inputs
-  or seeds and a stable summary/checksum contract shared by baseline and optimized runs.
-- [ ] **5.2 Add the CPU-hotspot workload.** Build a repeatable order workload containing
-  an intentional, documented excessive pricing or inventory calculation. Make its scale
-  configurable and print timing context plus the stable result checksum. Add a fast
-  result-correctness test, not a timing assertion.
-- [ ] **5.3 Add the simulated-latency workload.** Use an injected fake external service
-  with controlled configurable delays and no network access. Make elapsed/blocking
-  behavior observable and independently selectable while preserving a deterministic
-  result summary. Add fast correctness tests with zero or minimal delay.
-- [ ] **5.4 Add the allocation-pressure workload.** Create a repeatable path with
-  intentional avoidable temporary objects, configurable iteration count, and a stable
-  checksum. Keep the pressure meaningful only in explicit profiling runs and add a fast
-  correctness test that does not assert allocation counts or timing.
-- [ ] **5.5 Document workload operation.** Provide exact build and launch commands,
-  configuration examples, expected checksums/summaries, and guidance for selecting one
-  scenario at a time. State clearly that the problems are intentional teaching fixtures.
-- [ ] **Milestone 5 exit.** Run each workload independently and confirm repeatability,
-  selection, checksum stability, and exclusion from the normal quality gate. Run
+- [ ] **5.1 Add the standard ERP scenario.** Create one independently launched scenario
+  that composes the real domain, application, and adapters to create deterministic
+  master data, receive stock, process and fulfill orders, then save and restore state.
+  Keep orchestration outside the core and define a stable business-result checksum or
+  summary shared by baseline and optimized runs.
+- [ ] **5.2 Add bounded configuration and a launcher.** Provide a checked-in default
+  configuration with fixed inputs or a fixed random seed and explicit upper bounds for
+  scale and delay. Add one simple startup script that builds and launches the standard
+  scenario. Keep generated state under `target/`, use no network, and never run the
+  scenario as part of `mvn verify`.
+- [ ] **5.3 Embed the CPU hotspot in real processing.** Add an intentional, documented
+  excessive calculation to the real inventory or order-processing path exercised by
+  the scenario. Ensure the calculation affects observable control flow or the stable
+  summary so the JVM cannot discard it. Keep ordinary business behavior and invariants
+  correct.
+- [ ] **5.4 Embed simulated latency behind a core-owned port.** Add a narrow core-owned
+  external-service contract used by real application processing and a deterministic
+  local adapter with controlled configurable delay. Preserve interruption and failure
+  behavior, perform no network access, and make blocking visible in the standard run.
+- [ ] **5.5 Embed allocation pressure in a real adapter.** Add intentional, documented
+  avoidable temporary objects to an adapter path exercised by the scenario. Make the
+  resulting allocation and garbage-collection pressure meaningful at configured scale
+  without coupling the core to adapter details.
+- [ ] **5.6 Add correctness coverage and operation documentation.** Test the integrated
+  scenario with tiny fixed inputs, zero delay, temporary files, and assertions on its
+  business results and checksum without timing or allocation-count assertions. Document
+  the configuration, exact launch command, expected summary, and the fact that all
+  three problems are intentional teaching fixtures active in the standard run.
+- [ ] **Milestone 5 exit.** Run the standard scenario twice with the checked-in
+  configuration and confirm identical business results and checksum, all three signals
+  are present, and the scenario is excluded from ordinary tests. Run
   `mvn spotless:apply` and `mvn verify`, update the branch changelog, then check this
   item.
 
 ## Milestone 6: Profiling Guide and Optimization
 
-- [ ] **6.1 Document the measurement workflow.** Add a learner-oriented guide covering
-  JVM warm-up, repeatable configuration, baseline capture, profiler attachment, and
-  before/after recording. Distinguish CPU time, elapsed time, allocation rate, and
-  garbage-collection activity and explain which workload demonstrates each signal.
-- [ ] **6.2 Measure and optimize the CPU hotspot.** Capture a reproducible baseline,
-  identify the hotspot with profiler evidence, apply one focused optimization, and
-  record the comparable result. Preserve the checksum and all business tests; avoid
-  unrelated cleanup or speculative tuning.
-- [ ] **6.3 Measure and optimize simulated latency.** Capture elapsed/blocking evidence,
-  make one focused improvement appropriate to the fake-service boundary, and repeat the
-  same measurement. Preserve deterministic results, cancellation/interruption rules,
-  and the ordinary quality-gate runtime.
-- [ ] **6.4 Measure and optimize allocation pressure.** Capture allocation and GC
-  evidence, remove the demonstrated unnecessary temporary-object pressure with a
-  focused change, and record the comparable result. Preserve the checksum and favor
-  clear idiomatic Java unless the measurement justifies complexity.
-- [ ] **6.5 Audit the complete learning journey.** Review build, architecture, domain,
-  persistence, CLI, and profiling documentation in learner order. Remove contradictions
-  and unexplained prerequisites, confirm all commands and examples, and ensure Java/C++
-  comparisons teach material differences without expressing C++ designs in Java.
-- [ ] **Milestone 6 exit.** Confirm all profiling scenarios remain independently
-  runnable with equivalent observable results and documented before/after evidence.
-  Run `mvn spotless:apply` and `mvn verify`, update the branch changelog, and confirm all
+- [ ] **6.1 Document profiler navigation and capture an integrated baseline.** Add a
+  learner-oriented guide covering JVM warm-up, repeatable configuration, profiler
+  attachment, and evidence recording. Begin with all intentional problems active and
+  teach navigation from overview data to hot methods, blocked threads, allocation call
+  trees, and garbage-collection activity without revealing their locations first.
+  Record one reproducible baseline and its business checksum.
+- [ ] **6.2 Diagnose and optimize the CPU hotspot.** Locate the excessive calculation
+  from profiler evidence, record the relevant CPU measurement, and apply one focused
+  optimization. Repeat the same integrated scenario and preserve its checksum and all
+  business tests; avoid unrelated cleanup or speculative tuning.
+- [ ] **6.3 Diagnose and optimize simulated latency.** Use elapsed-time, blocking, and
+  thread evidence to locate the delayed boundary, then make one focused improvement and
+  repeat the same integrated measurement. Preserve deterministic results,
+  cancellation/interruption behavior, and the ordinary quality-gate runtime.
+- [ ] **6.4 Diagnose and optimize allocation pressure.** Use allocation and GC evidence
+  to locate the unnecessary temporary objects, remove that pressure with one focused
+  change, and repeat the same integrated measurement. Preserve the checksum and favor
+  clear idiomatic Java unless the evidence justifies additional complexity.
+- [ ] **6.5 Audit and compare the complete learning journey.** Present comparable
+  baseline and after-each-change evidence, explain how overlapping CPU, blocking,
+  allocation, and GC signals were distinguished, and review all learner documentation
+  in order. Remove contradictions and unexplained prerequisites while preserving useful
+  Java/C++ comparisons.
+- [ ] **Milestone 6 exit.** Confirm the standard scenario remains repeatable after all
+  three focused optimizations, its observable business results and checksum are
+  unchanged, and the documented before/after evidence is comparable. Run
+  `mvn spotless:apply` and `mvn verify`, update the branch changelog, and confirm all
   completion criteria and non-goals in `VISION.md` before checking this final item.
